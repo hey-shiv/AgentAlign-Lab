@@ -1,8 +1,11 @@
 """Tests for the v2 batched engine, step-level data builder and metrics."""
 
+import argparse
 import importlib.util
 import json
 from pathlib import Path
+
+import pytest
 
 from agentalign.agent.loop import run_agent_loop
 from agentalign.schemas import Task, TaskFile, Trajectory, VerifierResult, VerifierConfig
@@ -126,6 +129,24 @@ def test_metrics_and_bootstrap():
     assert res["diff"] == 1.0 and res["ci_lo"] == 1.0 and res["tasks"] == 20
     same = paired_bootstrap(a, a, n_boot=500)
     assert same["diff"] == 0.0 and same["p_value"] == 1.0
+
+
+def test_report_leaves_out_excluded_tasks(tmp_path):
+    spec = importlib.util.spec_from_file_location("v2_pipeline", ROOT / "scripts" / "v2_pipeline.py")
+    pipeline = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(pipeline)
+    runs = [_traj("py_fix_001", False), _traj("py_fix_002", True)]
+    rows = [t.model_copy(update={"agent_id": "qwen_base"}).model_dump(mode="json") for t in runs]
+    v2data.write_jsonl(rows, tmp_path / "eval" / "shard0.jsonl")
+    out = tmp_path / "results.json"
+    args = argparse.Namespace(eval_dir=str(tmp_path / "eval"), arms="qwen_base", out=str(out), exclude_tasks="py_fix_002")
+    pipeline.cmd_report(args)
+    res = json.loads(out.read_text())
+    assert res["excluded_tasks"] == ["py_fix_002"]
+    assert (res["arms"]["qwen_base"]["passed"], res["arms"]["qwen_base"]["runs"]) == (0, 1)
+    args.exclude_tasks = "py_fix_020"  # a typo must not pass silently
+    with pytest.raises(SystemExit):
+        pipeline.cmd_report(args)
 
 
 def test_prompt_builder_matches_v1_format():

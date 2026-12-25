@@ -65,9 +65,10 @@ def paired_bootstrap(a: list[Trajectory], b: list[Trajectory], key=None, n_boot:
     centre = sum(boots) / len(boots)
     p = sum(1 for x in boots if abs(x - centre) >= abs(obs)) / len(boots)
     return {
-        "diff": round(obs, 4),
-        "ci_lo": round(boots[int(0.025 * n_boot)], 4),
-        "ci_hi": round(boots[int(0.975 * n_boot) - 1], 4),
+        # 6 places: at 4, a gain of 3.846 pts became 3.85 and then printed as 3.9.
+        "diff": round(obs, 6),
+        "ci_lo": round(boots[int(0.025 * n_boot)], 6),
+        "ci_hi": round(boots[int(0.975 * n_boot) - 1], 6),
         "p_value": round(p, 4),
         "tasks": len(tasks),
     }

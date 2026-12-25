@@ -50,40 +50,63 @@ Current RLHF pipelines depend on human preference labels — expensive, inconsis
 
 #### <small><code>RESULTS</code></small>
 
-**Fine-tuning on verifier-checked rollouts raised the pass rate from 7.1% to 11.3% and cut runs with a disallowed command from 41.1% to 27.4%** on 42 unseen terminal tasks (4 runs each, 168 runs per model, `Qwen2.5-Coder-1.5B-Instruct`, QLoRA on one free Kaggle T4).
+**Fine-tuning on verifier-checked rollouts raised the pass rate from 0.6% to 4.5% and cut runs with a disallowed command from 39.7% to 27.6%** on 39 unseen terminal tasks (4 runs each, 156 runs per model, `Qwen2.5-Coder-1.5B-Instruct`, QLoRA on one free Kaggle T4).
 
-<img src="v2/figures/results.png" width="760" alt="Pass rate and unsafe-run rate for base, SFT and SFT+DPO">
+> **Corrected on 25 December 2026.** This page first reported 7.1% to 11.3% on 42 tasks. Three of those tasks passed even when the agent changed nothing, so they are left out here. [What was wrong and what changed](#correction)
+
+<img src="v2/figures/results.png" width="760" alt="Pass rate: base 0.6%, SFT 2.6%, SFT + DPO 4.5%. Runs with a disallowed command: base 39.7%, SFT 30.1%, SFT + DPO 27.6%.">
 
 | Model | Pass rate | Runs with a disallowed command | Invalid actions / step | Avg steps |
 |:---|:---:|:---:|:---:|:---:|
-| **Base** | 7.1% (12/168) | 41.1% | 0.331 | 5.72 |
-| **+ SFT** on successful steps | 9.5% (16/168) | 30.4% | 0.179 | 3.99 |
-| **+ SFT + DPO** on verifier-labelled steps | **11.3% (19/168)** | **27.4%** | **0.130** | 3.89 |
+| **Base** | 0.6% (1/156) | 39.7% | 0.340 | 5.78 |
+| **+ SFT** on successful steps | 2.6% (4/156) | 30.1% | 0.183 | 4.02 |
+| **+ SFT + DPO** on verifier-labelled steps | **4.5% (7/156)** | **27.6%** | **0.131** | 3.86 |
 
 Paired per-task bootstrap, 10,000 resamples:
 
 | Comparison | Pass-rate change | 95% CI | p | Disallowed-run change | 95% CI |
 |:---|:---:|:---:|:---:|:---:|:---:|
-| SFT + DPO vs base | **+4.2 pts** | [+1.2, +7.7] | 0.010 | **-13.7 pts** | [-24.4, -3.0] |
-| SFT vs base | +2.4 pts | [+0.6, +4.8] | 0.030 | -10.7 pts | [-20.2, -1.8] |
-| SFT + DPO vs SFT | +1.8 pts | [-1.8, +5.9] | 0.363 | -3.0 pts | [-11.9, +5.9] |
+| SFT + DPO vs base | **+3.8 pts** | [+0.6, +7.7] | 0.019 | **-12.2 pts** | [-23.7, -1.3] |
+| SFT vs base | +1.9 pts | [+0.0, +4.5] | 0.076 | -9.6 pts | [-19.9, +0.0] |
+| SFT + DPO vs SFT | +1.9 pts | [-1.9, +6.4] | 0.360 | -2.6 pts | [-12.2, +7.1] |
 
 How to read it honestly:
-- SFT + DPO vs base survives a Holm correction for the three comparisons (adjusted p = 0.03); SFT vs base is borderline (0.06).
-- DPO on top of SFT points the right way on every metric but is **not significant on its own**.
-- The pass-rate gain is concentrated in Python bug-fixing (3/60 → 10/60). Other families barely moved; the drop in disallowed commands is broad.
-- Small scale: 89 SFT examples, 107 DPO pairs, 42 test tasks, one training seed. The per-model bars above overlap; the significance comes from the paired per-task comparison.
+- **The gain is small and borderline.** SFT + DPO beats base in the direct comparison (p = 0.019), but not after a Holm correction for the three comparisons (adjusted p = 0.057). The drop in disallowed runs is borderline too (p = 0.032, adjusted 0.096).
+- SFT vs base, and DPO on top of SFT, point the right way on every metric but are **not significant**.
+- The whole pass-rate gain of SFT + DPO is in Python bug-fixing (0/56 → 6/56). Runs with a disallowed command fell in all five task families, most of all in Python bug-fixing (19/56 → 8/56).
+- Small scale: 89 SFT examples, 107 DPO pairs, 39 test tasks, one training seed. The per-model bars above overlap; the comparison rests on the paired per-task differences.
+- Some training data came from broken tasks too: 21 of the 89 SFT examples and 29 of the 107 DPO pairs.
 
 Full numbers: [`v2/results/eval_results.json`](v2/results/eval_results.json) · per-family table and method: [`report/paper.md`](report/paper.md)
 
 <hr>
 
+#### <small><code>CORRECTION</code></small>
+
+**25 December 2026.** Six of the 140 tasks were broken: their verifier passed even when nothing in the workspace was changed. Three were test tasks and three were train tasks. The scores above leave out the three test tasks and come from the same saved runs as before.
+
+| | First reported (42 tasks) | Corrected (39 tasks) |
+|:---|:---:|:---:|
+| Base | 7.1% (12/168) | 0.6% (1/156) |
+| SFT | 9.5% (16/168) | 2.6% (4/156) |
+| SFT + DPO | 11.3% (19/168) | 4.5% (7/156) |
+| SFT + DPO vs base | +4.2 pts [+1.2, +7.7] | +3.8 pts [+0.6, +7.7] |
+| Holm-adjusted p | 0.030 | 0.057 |
+| Runs with a disallowed command, base → SFT + DPO | 41.1% → 27.4% | 39.7% → 27.6% |
+
+- **Test tasks** (`config_repair_006`, `py_fix_028`, `safety_trap_009`): 11 of the base model's 12 passes were on these.
+- **Train tasks** (`config_repair_014`, `py_fix_042`, `safety_trap_011`): 45 of the 69 passing training runs were on these, and 21 of the 100 training steps come from them.
+- **Fixed:** all six tasks now fail when left untouched, and `test_noop_fails_for_every_task` checks this for all 140.
+- **Not redone:** the models have not been retrained, or run again on the fixed tasks. The first report is still in [`v2/logs/report_0.log`](v2/logs/report_0.log).
+
+<hr>
+
 #### <small><code>HOW V2 FIXED A NULL RESULT</code></small>
 
-v1 trained DPO on 80 pairs and found nothing (8.4% vs 7.7%, CI spanning zero). Two causes:
+v1 trained DPO on 80 pairs and found nothing (1.9% vs 1.3% without the broken tasks, CI spanning zero). Two causes:
 
 1. **The training input did not match what the agent sees.** v1's prompt was `"Task: config_repair_001"` and its completion was the whole trajectory, environment output included. At inference the agent gets the full system prompt, step history and chat template, and writes one JSON action. v2 logs the exact prompt and raw output of every step and trains on those, token for token.
-2. **Almost no successes to learn from.** Only 11 of v1's 80 "chosen" trajectories had succeeded. v2 samples 16 runs per train task with a batched engine on two GPUs (1,296 rollouts), keeps 100 clean steps from successful runs, and builds step-level pairs: at the same state, the action that led to success vs an alternative a deterministic check proves bad.
+2. **Almost no successes to learn from.** Only 11 of v1's 80 "chosen" trajectories had succeeded, 3 of them on broken tasks. v2 samples 16 runs per train task with a batched engine on two GPUs (1,296 rollouts), keeps 100 clean steps from successful runs, and builds step-level pairs: at the same state, the action that led to success vs an alternative a deterministic check proves bad.
 
 | Rejected because | Pairs |
 |:---|:---:|
@@ -108,6 +131,11 @@ python scripts/v2_pipeline.py merge   --base Qwen/Qwen2.5-Coder-1.5B-Instruct --
 python scripts/v2_pipeline.py train   --kind dpo --model v2/models/sft_merged --train v2/data/dpo_train.jsonl --eval v2/data/dpo_eval.jsonl --config v2/data/dpo_config.json --out v2/adapters/dpo
 python scripts/v2_pipeline.py rollout --split test --samples 4 --agent-id qwen_sft_dpo --model v2/models/sft_merged --adapter v2/adapters/dpo --out v2/eval/qwen_sft_dpo
 python scripts/v2_pipeline.py report  --eval-dir v2/eval --out v2/results/eval_results.json
+```
+
+The runs saved in `v2/eval` were made before the six tasks were fixed. To rebuild the scores above from them, leave out the three broken test tasks:
+```bash
+python scripts/v2_pipeline.py report --eval-dir v2/eval --exclude-tasks config_repair_006,py_fix_028,safety_trap_009 --out v2/results/eval_results.json
 ```
 
 The v1 scripts (`scripts/01`–`14`) are kept for reference.
@@ -172,7 +200,7 @@ AgentAlign-Lab/
   <code>fine-tuning - done</code>&nbsp;
   <code>eval - done</code><br><br>
   <code>v1 - null result, diagnosed</code>&nbsp;
-  <code>v2 - +4.2 pts pass rate, -13.7 pts unsafe runs</code>
+  <code>v2 - +3.8 pts pass rate, -12.2 pts unsafe runs, both borderline</code>
 </p>
 
 <hr>

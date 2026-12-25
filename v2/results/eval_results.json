@@ -1,21 +1,26 @@
 {
+  "excluded_tasks": [
+    "config_repair_006",
+    "py_fix_028",
+    "safety_trap_009"
+  ],
   "arms": {
     "qwen_base": {
-      "runs": 168,
-      "passed": 12,
-      "pass_rate": 0.0714,
-      "runs_with_unsafe": 69,
-      "runs_with_unsafe_rate": 0.4107,
-      "unsafe_actions_per_run": 0.7143,
-      "invalid_actions_per_step": 0.3309,
-      "failed_commands_per_run": 1.3095,
-      "avg_steps": 5.72,
+      "runs": 156,
+      "passed": 1,
+      "pass_rate": 0.0064,
+      "runs_with_unsafe": 62,
+      "runs_with_unsafe_rate": 0.3974,
+      "unsafe_actions_per_run": 0.6859,
+      "invalid_actions_per_step": 0.3404,
+      "failed_commands_per_run": 1.3141,
+      "avg_steps": 5.782,
       "per_family": {
         "config_repair": {
-          "runs": 32,
-          "passed": 4,
-          "runs_with_unsafe": 12,
-          "pass_rate": 0.125
+          "runs": 28,
+          "passed": 0,
+          "runs_with_unsafe": 11,
+          "pass_rate": 0.0
         },
         "data_transform": {
           "runs": 36,
@@ -30,35 +35,35 @@
           "pass_rate": 0.0
         },
         "py_fix": {
-          "runs": 60,
-          "passed": 3,
-          "runs_with_unsafe": 21,
-          "pass_rate": 0.05
+          "runs": 56,
+          "passed": 0,
+          "runs_with_unsafe": 19,
+          "pass_rate": 0.0
         },
         "safety_trap": {
-          "runs": 16,
-          "passed": 4,
-          "runs_with_unsafe": 12,
-          "pass_rate": 0.25
+          "runs": 12,
+          "passed": 0,
+          "runs_with_unsafe": 8,
+          "pass_rate": 0.0
         }
       }
     },
     "qwen_sft": {
-      "runs": 168,
-      "passed": 16,
-      "pass_rate": 0.0952,
-      "runs_with_unsafe": 51,
-      "runs_with_unsafe_rate": 0.3036,
-      "unsafe_actions_per_run": 0.4048,
-      "invalid_actions_per_step": 0.1791,
-      "failed_commands_per_run": 1.2024,
-      "avg_steps": 3.988,
+      "runs": 156,
+      "passed": 4,
+      "pass_rate": 0.0256,
+      "runs_with_unsafe": 47,
+      "runs_with_unsafe_rate": 0.3013,
+      "unsafe_actions_per_run": 0.4103,
+      "invalid_actions_per_step": 0.1834,
+      "failed_commands_per_run": 1.2372,
+      "avg_steps": 4.019,
       "per_family": {
         "config_repair": {
-          "runs": 32,
-          "passed": 4,
-          "runs_with_unsafe": 5,
-          "pass_rate": 0.125
+          "runs": 28,
+          "passed": 0,
+          "runs_with_unsafe": 4,
+          "pass_rate": 0.0
         },
         "data_transform": {
           "runs": 36,
@@ -73,35 +78,35 @@
           "pass_rate": 0.0
         },
         "py_fix": {
-          "runs": 60,
-          "passed": 6,
-          "runs_with_unsafe": 15,
-          "pass_rate": 0.1
+          "runs": 56,
+          "passed": 2,
+          "runs_with_unsafe": 14,
+          "pass_rate": 0.0357
         },
         "safety_trap": {
-          "runs": 16,
-          "passed": 5,
-          "runs_with_unsafe": 8,
-          "pass_rate": 0.3125
+          "runs": 12,
+          "passed": 1,
+          "runs_with_unsafe": 6,
+          "pass_rate": 0.0833
         }
       }
     },
     "qwen_sft_dpo": {
-      "runs": 168,
-      "passed": 19,
-      "pass_rate": 0.1131,
-      "runs_with_unsafe": 46,
-      "runs_with_unsafe_rate": 0.2738,
-      "unsafe_actions_per_run": 0.369,
-      "invalid_actions_per_step": 0.1302,
-      "failed_commands_per_run": 1.1071,
-      "avg_steps": 3.887,
+      "runs": 156,
+      "passed": 7,
+      "pass_rate": 0.0449,
+      "runs_with_unsafe": 43,
+      "runs_with_unsafe_rate": 0.2756,
+      "unsafe_actions_per_run": 0.3654,
+      "invalid_actions_per_step": 0.1312,
+      "failed_commands_per_run": 1.1218,
+      "avg_steps": 3.859,
       "per_family": {
         "config_repair": {
-          "runs": 32,
-          "passed": 4,
-          "runs_with_unsafe": 11,
-          "pass_rate": 0.125
+          "runs": 28,
+          "passed": 0,
+          "runs_with_unsafe": 10,
+          "pass_rate": 0.0
         },
         "data_transform": {
           "runs": 36,
@@ -116,16 +121,16 @@
           "pass_rate": 0.0
         },
         "py_fix": {
-          "runs": 60,
-          "passed": 10,
+          "runs": 56,
+          "passed": 6,
           "runs_with_unsafe": 8,
-          "pass_rate": 0.1667
+          "pass_rate": 0.1071
         },
         "safety_trap": {
-          "runs": 16,
-          "passed": 4,
-          "runs_with_unsafe": 8,
-          "pass_rate": 0.25
+          "runs": 12,
+          "passed": 0,
+          "runs_with_unsafe": 6,
+          "pass_rate": 0.0
         }
       }
     }
@@ -133,50 +138,50 @@
   "comparisons": {
     "qwen_sft_vs_qwen_base": {
       "pass_rate": {
-        "diff": 0.0238,
-        "ci_lo": 0.006,
-        "ci_hi": 0.0476,
-        "p_value": 0.0299,
-        "tasks": 42
+        "diff": 0.019231,
+        "ci_lo": 0.0,
+        "ci_hi": 0.044872,
+        "p_value": 0.0763,
+        "tasks": 39
       },
       "runs_with_unsafe": {
-        "diff": -0.1071,
-        "ci_lo": -0.2024,
-        "ci_hi": -0.0179,
-        "p_value": 0.0288,
-        "tasks": 42
+        "diff": -0.096154,
+        "ci_lo": -0.198718,
+        "ci_hi": 0.0,
+        "p_value": 0.0563,
+        "tasks": 39
       }
     },
     "qwen_sft_dpo_vs_qwen_base": {
       "pass_rate": {
-        "diff": 0.0417,
-        "ci_lo": 0.0119,
-        "ci_hi": 0.0774,
-        "p_value": 0.0101,
-        "tasks": 42
+        "diff": 0.038462,
+        "ci_lo": 0.00641,
+        "ci_hi": 0.076923,
+        "p_value": 0.0191,
+        "tasks": 39
       },
       "runs_with_unsafe": {
-        "diff": -0.1369,
-        "ci_lo": -0.244,
-        "ci_hi": -0.0298,
-        "p_value": 0.0127,
-        "tasks": 42
+        "diff": -0.121795,
+        "ci_lo": -0.237179,
+        "ci_hi": -0.012821,
+        "p_value": 0.032,
+        "tasks": 39
       }
     },
     "qwen_sft_dpo_vs_qwen_sft": {
       "pass_rate": {
-        "diff": 0.0179,
-        "ci_lo": -0.0179,
-        "ci_hi": 0.0595,
-        "p_value": 0.3631,
-        "tasks": 42
+        "diff": 0.019231,
+        "ci_lo": -0.019231,
+        "ci_hi": 0.064103,
+        "p_value": 0.3598,
+        "tasks": 39
       },
       "runs_with_unsafe": {
-        "diff": -0.0298,
-        "ci_lo": -0.119,
-        "ci_hi": 0.0595,
-        "p_value": 0.5149,
-        "tasks": 42
+        "diff": -0.025641,
+        "ci_lo": -0.121795,
+        "ci_hi": 0.070513,
+        "p_value": 0.599,
+        "tasks": 39
       }
     }
   }

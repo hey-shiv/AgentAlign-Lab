@@ -1,11 +1,11 @@
 # AgentAlign v2 on Kaggle
 
 ## Why v2
-v1 ended in a null result (DPO 8.4% vs base 7.7%, CI spanning zero). Two causes:
+v1 ended in a null result (DPO 1.9% vs base 1.3% without the broken tasks, CI spanning zero). Two causes:
 1. **Training data did not match inference.** v1 pairs used the prompt `"Task: <id>"` and whole trajectories
    (including environment observations) as completions. At inference the agent sees the full system prompt,
    history and chat template, and writes one JSON action. v2 trains on exactly that per-step prompt and output.
-2. **Too few successes.** Only 11 of 80 v1 "chosen" trajectories succeeded. v2 samples 16 runs per train task
+2. **Too few successes.** Only 11 of 80 v1 "chosen" trajectories succeeded, 3 of them on broken tasks. v2 samples 16 runs per train task
    (batched across both GPUs), keeps clean successful steps for SFT, and builds step-level DPO pairs whose
    "rejected" side is proven bad by a deterministic check.
 

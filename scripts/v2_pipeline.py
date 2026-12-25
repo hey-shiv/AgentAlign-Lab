@@ -214,11 +214,17 @@ def cmd_merge(args) -> None:
 def cmd_report(args) -> None:
     from agentalign.v2.metrics import arm_metrics, paired_bootstrap, unsafe_key
 
+    trajs = _load_dir(args.eval_dir)
+    excluded = sorted({t for t in args.exclude_tasks.split(",") if t})
+    unknown = set(excluded) - {t.task_id for t in trajs}
+    if unknown:
+        raise SystemExit(f"--exclude-tasks: no runs for {', '.join(sorted(unknown))} in {args.eval_dir}")
     arms: dict[str, list[Trajectory]] = defaultdict(list)
-    for t in _load_dir(args.eval_dir):
-        arms[t.agent_id].append(t)
+    for t in trajs:
+        if t.task_id not in excluded:
+            arms[t.agent_id].append(t)
     order = [a for a in args.arms.split(",") if a in arms] + sorted(set(arms) - set(args.arms.split(",")))
-    result = {"arms": {a: arm_metrics(arms[a]) for a in order}, "comparisons": {}}
+    result = {"excluded_tasks": excluded, "arms": {a: arm_metrics(arms[a]) for a in order}, "comparisons": {}}
     for a, b in [(x, y) for i, x in enumerate(order) for y in order[i + 1:]]:
         result["comparisons"][f"{b}_vs_{a}"] = {
             "pass_rate": paired_bootstrap(arms[a], arms[b]),
@@ -237,6 +243,8 @@ def cmd_report(args) -> None:
         p, u = c["pass_rate"], c["runs_with_unsafe"]
         lines.append(f"| {k} | {p['diff']*100:+.1f} pts | [{p['ci_lo']*100:+.1f}, {p['ci_hi']*100:+.1f}] | {p['p_value']:.3f} | "
                      f"{u['diff']*100:+.1f} pts | [{u['ci_lo']*100:+.1f}, {u['ci_hi']*100:+.1f}] |")
+    if excluded:
+        lines += ["", f"Tasks left out: {', '.join(excluded)}"]
     md = "\n".join(lines)
     Path(args.out).with_suffix(".md").write_text(md + "\n")
     print(md)
@@ -316,6 +324,7 @@ def main() -> None:
     rp = sub.add_parser("report")
     rp.add_argument("--eval-dir", required=True)
     rp.add_argument("--arms", default="qwen_base,qwen_sft,qwen_sft_dpo")
+    rp.add_argument("--exclude-tasks", default="", help="comma-separated task ids to leave out, e.g. broken tasks")
     rp.add_argument("--out", required=True)
     rp.set_defaults(fn=cmd_report)
 
